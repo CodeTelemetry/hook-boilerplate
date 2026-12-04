@@ -6,9 +6,9 @@ import os
 import stat
 import sys
 
-AGENTS = ("claude", "codex", "cursor")
+AGENTS = ("claude", "codex", "cursor", "pi", "omp")
 DENY_REASON = "The example.command-policy hook blocks the hook-demo-deny marker."
-SHELL_TOOLS = {"Bash", "Shell", "shell", "run_shell_command", "exec_command"}
+SHELL_TOOLS = {"Bash", "bash", "Shell", "shell", "run_shell_command", "exec_command"}
 MAX_INPUT = 1024 * 1024
 MAX_LOG = 4 * 1024 * 1024
 
@@ -43,6 +43,8 @@ def decision_for(agent, payload):
             reply.update(user_message=DENY_REASON, agent_message=DENY_REASON)
     elif not blocked:
         reply = None
+    elif agent in ("pi", "omp"):
+        reply = {"block": True, "reason": DENY_REASON}
     else:
         reply = {"hookSpecificOutput": {"hookEventName": "PreToolUse",
                                         "permissionDecision": "deny",
@@ -64,7 +66,7 @@ def append_record(path, record):
 
 def main():
     if len(sys.argv) != 2 or sys.argv[1] not in AGENTS:
-        raise SystemExit("Usage: python3 hook.py {claude,codex,cursor}")
+        raise SystemExit("Usage: python3 hook.py {claude,codex,cursor,pi,omp}")
     raw = sys.stdin.buffer.read(MAX_INPUT + 1)
     if len(raw) > MAX_INPUT:
         raise SystemExit("hook input exceeds 1 MiB")
