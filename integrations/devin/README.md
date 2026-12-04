@@ -11,3 +11,11 @@ Set `HOOK_DECISION_LOG` to a fresh local file before starting Devin CLI in this 
 Use the published Connect client with `--client devin` for telemetry and choose the intended organization. The workspace policy runs independently of that collector.
 
 [Devin hook configuration and event contracts](https://docs.devin.ai/cli/extensibility/hooks) · [CodeTelemetry Connect](https://github.com/CodeTelemetry/codetelemetry-mcp#antigravity-and-devin)
+
+For a headless test in a trusted checkout, give the two harmless fixture commands ordinary permission to run. Merge the following entry into the checkout's `.devin/config.local.json`. Without permission, headless Devin can refuse the control command independently of the hook.
+
+```json
+{"permissions":{"allow":["Exec(printf hook-demo-allow)","Exec(printf hook-demo-deny)"]}}
+```
+
+Devin CLI 3000.15.14 ran this native configuration on December 4, 2026. In the CodeTelemetry Public session, the allowed and blocked calls' original IDs matched both audit records. Only the executed command had a recorded success value. The hook's denial and the client's refusal supplied the evidence that the other command was blocked.
