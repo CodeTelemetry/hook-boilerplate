@@ -3,3 +3,6 @@ __pycache__/
 .codex/
 .cursor/
 *.jsonl
+.kiro/
+.agents/hooks.json
+.devin/

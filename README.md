@@ -1,8 +1,8 @@
 # Tool hook boilerplate
 
-Examples for hook and extension authors working with coding agents supported by CodeTelemetry. The agent runs a local program before a tool call. The program reads one JSON object from stdin, makes a decision, and returns the response that agent expects on stdout. Native permission checks and other hooks can also affect the final outcome.
+Use a harmless shell command to exercise the hook or extension interface of all eight coding agents recognized by CodeTelemetry. Command hooks exchange JSON or exit codes with the agent. pi and oh-my-pi register an in-process callback. Each example writes its own decision to a local log. Native permission checks and other hooks can also affect the outcome.
 
-## Run the example
+## Run the Claude Code example
 
 Use Python 3.8+ on Linux or macOS. Clone this repository, enter the checkout, and generate a project-scoped configuration for your agent. The generator writes absolute paths to this checkout and its Python interpreter. Run it again if either moves.
 
@@ -16,15 +16,26 @@ Substitute `codex` or `cursor` in the configuration command for the other adapte
 
 Ask the agent to run `printf hook-demo-allow` using its shell tool, then `printf hook-demo-deny`. The first command is harmless and proceeds if other permissions allow it. The example hook rejects shell commands containing the second marker before execution. Inspect the two local decisions with `cat "$HOOK_DECISION_LOG"`. This substring check is a teaching example.
 
-## Agent contracts
+## Set up your agent
+
+The following commands and configuration files register the example policy. Configure your agent’s telemetry exporter separately for the intended organization. The verification notes record which client versions and hosted signals have been checked.
+
+### Command hooks
 
 | Agent | Project config and event | Hook input identity | Decision reply |
 |---|---|---|---|
 | Claude Code | `.claude/settings.local.json`, `PreToolUse` | `session_id`, `tool_use_id` | A deny goes in `hookSpecificOutput.permissionDecision`. Empty stdout defers to normal approval. |
 | Codex | `.codex/hooks.json`, `PreToolUse` | `session_id`, `tool_use_id` | Same deny envelope. The example defers on ordinary commands. Project hook activation and trust depend on client version. |
 | Cursor | `.cursor/hooks.json`, `preToolUse` | `conversation_id`, `tool_use_id` when supplied | A top-level `permission` carries the hook's allow or deny. |
+| [Kiro CLI V3](integrations/kiro/) | `.kiro/hooks/*.json`, `PreToolUse` | Inspect the hook input for its session identifier. | Exit 0 to defer or exit 2 with the reason on stderr to block. |
+| [Antigravity CLI](integrations/antigravity/) | Named entry in `.agents/hooks.json`, `PreToolUse` | `conversationId`, `toolCall.id` when available | Return a top-level `decision` for the `run_command` tool. |
+| [Devin CLI](integrations/devin/) | `.devin/hooks.v1.json`, `PreToolUse` | `session_id`, `tool_use_id` when available | Defer with empty stdout or return `{"decision":"block","reason":"…"}` for the `exec` tool. |
 
 See the [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), and [Cursor](https://cursor.com/docs/agent/hooks) hook references for supported versions and other hook events.
+
+### Extension hooks
+
+[pi and oh-my-pi setup](integrations/pi/) has one entry point for each client. Load the corresponding extension with `pi -e ./integrations/pi/pi.ts` or `omp -e ./integrations/pi/omp.ts`. The handler receives a `tool_call` event and returns a block verdict for the deny marker. The agent’s extension API supplies the session and invocation identities.
 
 ## Identify the author of a decision
 
@@ -43,10 +54,10 @@ When both records are available, match within the authenticated workspace on age
 ## Verify the adapters locally
 
 ```sh
-python3 -m unittest -v
+./scripts/check-hooks.sh
 ```
 
-These contract tests feed fixtures to the actual hook processes and inspect their replies and audit files. They run without an agent account or network access.
+Use Python 3.8+ and Node.js 20+ on Linux or macOS. The same command runs in public CI. It reads the example configurations, invokes their commands with sample agent inputs, and exercises the registered extension callback. It checks the marker decisions and audit records without an agent account or network access.
 
 [Integration guide for hook authors](https://codetelemetry.com/docs/integrations/hook-developers)
 
