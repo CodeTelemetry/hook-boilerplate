@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "example.command-policy",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": {
+        "type": "command",
+        "command": "python3 integrations/kiro/pre_tool_use.py"
+      },
+      "timeout": 5
+    }
+  ]
+}
