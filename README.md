@@ -27,7 +27,7 @@ The following commands and configuration files register the example policy. Conf
 | Claude Code | `.claude/settings.local.json`, `PreToolUse` | `session_id`, `tool_use_id` | A deny goes in `hookSpecificOutput.permissionDecision`. Empty stdout defers to normal approval. |
 | Codex | `.codex/hooks.json`, `PreToolUse` | `session_id`, `tool_use_id` | Same deny envelope. The example defers on ordinary commands. Project hook activation and trust depend on client version. |
 | Cursor | `.cursor/hooks.json`, `preToolUse` | `conversation_id`, `tool_use_id` when supplied | A top-level `permission` carries the hook's allow or deny. |
-| [Kiro CLI V3](integrations/kiro/) | `.kiro/hooks/*.json`, `PreToolUse` | Inspect the hook input for its session identifier. | Exit 0 to defer or exit 2 with the reason on stderr to block. |
+| [Kiro CLI V3](integrations/kiro/) | `.kiro/hooks/*.json`, `PreToolUse` | `session_id` verified at session scope. | Exit 0 to defer or exit 2 with the reason on stderr to block. |
 | [Antigravity CLI](integrations/antigravity/) | Named entry in `.agents/hooks.json`, `PreToolUse` | `conversationId`, `toolCall.id` when available | Return a top-level `decision` for the `run_command` tool. |
 | [Devin CLI](integrations/devin/) | `.devin/hooks.v1.json`, `PreToolUse` | `session_id`, `tool_use_id` when available | Defer with empty stdout or return `{"decision":"block","reason":"…"}` for the `exec` tool. |
 
@@ -35,7 +35,7 @@ See the [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://de
 
 ### Extension hooks
 
-[pi and oh-my-pi setup](integrations/pi/) has one entry point for each client. Load the corresponding extension with `pi -e ./integrations/pi/pi.ts` or `omp -e ./integrations/pi/omp.ts`. The handler receives a `tool_call` event and returns a block verdict for the deny marker. The agent’s extension API supplies the session and invocation identities.
+[pi and oh-my-pi setup](integrations/pi/) has one entry point for each client. Load the corresponding extension with `pi -e ./integrations/pi/pi.ts` or `omp -e ./integrations/pi/omp.ts`. The handler receives a `tool_call` event and returns a block verdict for the deny marker. The agent’s extension API supplies the session and invocation identities. The pi example also records the session filename stem used by pi-otel 0.3.0.
 
 ## Identify the author of a decision
 
