@@ -14,7 +14,8 @@ test("both adapters bind the native event, preserve IDs and return a denial", ()
       process.env.HOOK_DECISION_LOG = path;
       let onCall;
       register({ on(name, handler) { assert.equal(name, "tool_call"); onCall = handler; } }, agent);
-      const ctx = { sessionManager: { getSessionId: () => "session-id" } };
+      const ctx = { sessionManager: { getSessionId: () => "session-id",
+        getSessionFile: () => "/tmp/private/2026-01-01_session-id.jsonl" } };
       for (const marker of ["allow", "deny"]) {
         const reply = onCall({ toolName: "bash", input: { command: "printf hook-demo-" + marker },
           toolCallId: marker + "-call" }, ctx);
@@ -26,6 +27,7 @@ test("both adapters bind the native event, preserve IDs and return a denial", ()
         }
       }
       const rows = readFileSync(path, "utf8").trim().split("\n").map(line => JSON.parse(line));
+      assert.equal(rows[1].session_file_id, agent === "pi" ? "2026-01-01_session-id" : undefined);
       assert.deepEqual(rows.map(row => [row.agent, row.session_id, row.tool_call_id, row.decision]),
         [[agent, "session-id", "allow-call", "defer"], [agent, "session-id", "deny-call", "deny"]]);
     }

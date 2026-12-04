@@ -33,6 +33,8 @@ def decision_for(agent, payload):
         "tool_name": tool,
         "tool_call_id": payload.get("tool_use_id"),
     }
+    if agent == "pi":
+        fields["session_file_id"] = payload.get("session_file_id")
     for name, value in fields.items():
         if isinstance(value, str) and 0 < len(value.encode("utf-8")) <= 512:
             record[name] = value
