@@ -6,7 +6,7 @@ import shlex
 import sys
 
 FILES = {"claude": ".claude/settings.local.json", "codex": ".codex/hooks.json",
-         "cursor": ".cursor/hooks.json", "gemini": ".gemini/settings.json"}
+         "cursor": ".cursor/hooks.json"}
 
 
 def config(agent):
@@ -14,9 +14,7 @@ def config(agent):
     if agent == "cursor":
         return {"version": 1, "hooks": {"preToolUse": [{"command": command}]}}
     entry = {"type": "command", "command": command}
-    name = "BeforeTool" if agent == "gemini" else "PreToolUse"
-    matcher = "run_shell_command" if agent == "gemini" else "Bash"
-    return {"hooks": {name: [{"matcher": matcher, "hooks": [entry]}]}}
+    return {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [entry]}]}}
 
 
 if __name__ == "__main__":

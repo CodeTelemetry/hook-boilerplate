@@ -1,6 +1,6 @@
 # Tool hook boilerplate
 
-A small Python example for authors of Claude Code, Codex, Cursor, and Gemini CLI hooks. The agent runs a local program before a tool call. The program reads one JSON object from stdin, makes a decision, and returns the response that agent expects on stdout. Native permission checks and other hooks can also affect the final outcome.
+Examples for hook and extension authors working with coding agents supported by CodeTelemetry. The agent runs a local program before a tool call. The program reads one JSON object from stdin, makes a decision, and returns the response that agent expects on stdout. Native permission checks and other hooks can also affect the final outcome.
 
 ## Run the example
 
@@ -12,7 +12,7 @@ export HOOK_DECISION_LOG="$(mktemp)"
 claude
 ```
 
-Substitute `codex`, `cursor`, or `gemini` in the configuration command for the other adapters, then launch that agent in this checkout. For Cursor use the Agent CLI or start the editor with the log variable in its environment. Review and trust the project and hooks in the client when prompted. Run the generator without `--write` to print the JSON for merging into existing settings. The writer refuses to replace an existing file.
+Substitute `codex` or `cursor` in the configuration command for the other adapters, then launch that agent in this checkout. For Cursor use the Agent CLI or start the editor with the log variable in its environment. Review and trust the project and hooks in the client when prompted. Run the generator without `--write` to print the JSON for merging into existing settings. The writer refuses to replace an existing file.
 
 Ask the agent to run `printf hook-demo-allow` using its shell tool, then `printf hook-demo-deny`. The first command is harmless and proceeds if other permissions allow it. The example hook rejects shell commands containing the second marker before execution. Inspect the two local decisions with `cat "$HOOK_DECISION_LOG"`. This substring check is a teaching example.
 
@@ -23,9 +23,8 @@ Ask the agent to run `printf hook-demo-allow` using its shell tool, then `printf
 | Claude Code | `.claude/settings.local.json`, `PreToolUse` | `session_id`, `tool_use_id` | A deny goes in `hookSpecificOutput.permissionDecision`. Empty stdout defers to normal approval. |
 | Codex | `.codex/hooks.json`, `PreToolUse` | `session_id`, `tool_use_id` | Same deny envelope. The example defers on ordinary commands. Project hook activation and trust depend on client version. |
 | Cursor | `.cursor/hooks.json`, `preToolUse` | `conversation_id`, `tool_use_id` when supplied | A top-level `permission` carries the hook's allow or deny. |
-| Gemini CLI | `.gemini/settings.json`, `BeforeTool` | `session_id`. Its documented input has no invocation ID. | A top-level `decision` and `reason` carry a denial. |
 
-See the [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), [Cursor](https://cursor.com/docs/agent/hooks), and [Gemini CLI](https://geminicli.com/docs/hooks/reference/) hook references for supported versions and other hook events.
+See the [Claude Code](https://code.claude.com/docs/en/hooks), [Codex](https://developers.openai.com/codex/hooks), and [Cursor](https://cursor.com/docs/agent/hooks) hook references for supported versions and other hook events.
 
 ## Identify the author of a decision
 

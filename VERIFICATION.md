@@ -7,7 +7,6 @@ We ran the examples from this public repository on December 4, 2026, at commit `
 | Claude Code 2.1.280 | Two sessions, one per marker. The hook deferred on the first and denied the second. | The allowed command had an `accept` decision from `config` and a tool result. The blocked command had a `reject` decision from `hook`. The hook record's invocation ID matched the Claude decision in each session. |
 | Codex CLI 0.158.0 | One session using both markers. The first command executed. The hook denied the second. | The allowed tool result used the hook's invocation ID. On the blocked nested command the inner command span matched the hook's ID. The outer failed tool result carried Codex's pre-tool block message and a different ID. |
 | Cursor Agent CLI 2026.11.22-e9042b2 | One headless session using both markers with the Cursor collector enabled. The hook allowed the first call and denied the second. | The allowed and blocked calls had successful and failed result rows respectively. Both original `cursor.tool_use_id` values matched the hook log, while the stored invocation IDs had suffixes. The failed result included the example hook's message. |
-| Gemini CLI | Subprocess contract tests supplied documented `BeforeTool` inputs to the Python adapter. | Local tests verified the deny reply, reason, and session-level audit record. Live telemetry verification is pending. |
 
 ## Repeat the check in your workspace
 
