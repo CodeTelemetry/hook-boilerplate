@@ -50,3 +50,5 @@ python3 -m unittest -v
 These contract tests feed fixtures to the actual hook processes and inspect their replies and audit files. They run without an agent account or network access.
 
 [Integration guide for hook authors](https://codetelemetry.com/docs/integrations/hook-developers)
+
+[Live smoke results and how to reproduce them](VERIFICATION.md)
